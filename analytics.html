@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расширенная аналитика транспорта Москвы - ИСУР</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1D5DEB;
+            --primary-dark: #0F4ACB;
+            --primary-light: #3A7BFF;
+            --secondary: #FF6B35;
+            --accent: #00C896;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+            --gy: #b2cef5;
+            --gray: #64748B;
+            --gray-light: #E2E8F0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s ease;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --border-radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--gy);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка с стеклянным эффектом */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: rgb(255, 255, 255);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 0;
+        }
+        
+        .logo img {
+            height: 50px;
+            width: auto;
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 500;
+            color: rgb(13, 2, 56);
+        }
+        
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            padding: 8px 0;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: rgb(255, 255, 255);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover:after {
+            width: 100%;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* Хлебные крошки */
+        .breadcrumbs {
+            padding: 20px 0 10px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .breadcrumbs a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .breadcrumbs a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        
+        .breadcrumbs span {
+            color: var(--gray);
+        }
+        
+        /* Герой-секция с градиентом и анимацией */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 30px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            margin: 0 auto 40px;
+            font-weight: 400;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: white;
+            color: var(--primary);
+            padding: 14px 28px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background-color: #f0f6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #00b286;
+            color: white;
+        }
+        
+        /* Секции контента */
+        .section-title {
+            text-align: center;
+            margin: 60px 0 40px;
+            color: var(--primary);
+            font-size: 36px;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            border-radius: 2px;
+        }
+        
+        .section-subtitle {
+            font-size: 18px;
+            color: var(--gray);
+            margin-bottom: 30px;
+            max-width: 800px;
+            text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Карта */
+        .map-section {
+            margin: 30px 0;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+            padding: 25px;
+        }
+        
+        .map-container {
+            height: 600px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .map-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: var(--gray-light);
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-label {
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        
+        .filter-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .filter-option span {
+            font-size: 14px;
+        }
+        
+        .map-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .map-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: white;
+            border: 1px solid var(--gray-light);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .map-btn:hover {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+        
+        .map-btn i {
+            font-size: 14px;
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            font-size: 16px;
+            color: var(--primary);
+        }
+        
+        .loader i {
+            margin-right: 10px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Легенда карты */
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            max-width: 200px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        /* Статистика */
+        .stats-panel {
+            background: linear-gradient(to right, var(--primary-light), var(--primary));
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            color: white;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(5px);
+            transition: var(--transition);
+        }
+        
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Аналитические секции */
+        .analytics-section {
+            margin: 40px 0;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .analytics-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border: 1px solid var(--gray-light);
+        }
+        
+        .analytics-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .analytics-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+        }
+        
+        .analytics-card h3 i {
+            font-size: 20px;
+        }
+        
+        .chart-container {
+            height: 250px;
+            margin-top: 15px;
+            position: relative;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--gray-light);
+        }
+        
+        .data-table th {
+            background: var(--gray-light);
+            font-weight: 600;
+        }
+        
+        .data-table tr:hover {
+            background: #f5f9ff;
+        }
+        
+        /* Сравнительная аналитика */
+        .comparison-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .comparison-chart {
+            height: 300px;
+        }
+        
+        /* Информационные панели */
+        .info-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .info-panel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .info-panel h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-panel h3 i {
+            font-size: 20px;
+        }
+        
+        /* Прогнозная аналитика */
+        .forecast-section {
+            background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .forecast-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+        
+        .forecast-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .forecast-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .forecast-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+            color: white;
+        }
+        
+        .forecast-content h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .forecast-content p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        /* Панель управления */
+        .control-panel {
+            margin: 40px 0;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: white;
+            padding: 30px;
+        }
+        
+        .panel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .panel {
+            background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border: 1px solid var(--gray-light);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .panel-header i {
+            font-size: 24px;
+            margin-right: 15px;
+            background: var(--primary);
+            color: white;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        
+        .panel-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 14px;
+        }
+        
+        .control-group input, 
+        .control-group select, 
+        .control-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: var(--transition);
+            background: white;
+        }
+        
+        .control-group input:focus, 
+        .control-group select:focus, 
+        .control-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 93, 235, 0.2);
+        }
+        
+        .btn-control {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: var(--transition);
+            text-align: center;
+            text-decoration: none;
+            margin-top: auto;
+        }
+        
+        .btn-control:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(29, 93, 235, 0.4);
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        .result-area {
+            background: var(--gray-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 100px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Футер */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 80px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section {
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 18px;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        
+        .footer-section h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-light);
+            border-radius: 3px;
+        }
+        
+        .footer-section p {
+            margin-bottom: 12px;
+            font-size: 15px;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .footer-bottom {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 2000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .notification.info {
+            border-left: 4px solid var(--primary);
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--gray-light);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* Стили для всплывающих окон карты */
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .leaflet-popup-content {
+            margin: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .leaflet-popup-content h3 {
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 16px;
+        }
+        
+        .leaflet-popup-content p {
+            margin-bottom: 5px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+            
+            .map-container {
+                height: 500px;
+            }
+            
+            .stats-panel {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            
+            nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--primary-dark);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                gap: 0;
+            }
+            
+            nav.active {
+                display: flex;
+            }
+            
+            nav a {
+                padding: 12px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            nav a:last-child {
+                border-bottom: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero {
+                padding: 30px 0;
+            }
+            
+            .hero h1 {
+                font-size: 28px;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .map-container {
+                height: 400px;
+            }
+            
+            .map-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .map-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .panel-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .footer-section h3:after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            .social-links {
+                justify-content: center;
+            }
+            
+            .map-legend {
+                bottom: 10px;
+                left: 10px;
+                max-width: 160px;
+                padding: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo img {
+                height: 40px;
+            }
+            
+            .logo-text {
+                font-size: 16px;
+            }
+            
+            .hero h1 {
+                font-size: 24px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .map-container {
+                height: 350px;
+            }
+            
+            .stats-panel {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .section-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+   <header>
+        <div class="container header-content">
+            <div class="logo-container">
+                <div class="logo">
+                    <img src="images/logo.svg" style="height: 50px; width: auto;" alt="ИСУР Логотип">
+                </div>
+                <div class="logo-text"></div>
+            </div>
+            <nav id="main-nav">
+                <a href="index.html">Главная</a>
+                <a href="about.html">О нас</a>
+                <a href="services.html">Цифровой помощник</a>
+                <a href="analytics.html" class="active">Аналитика</a>
+                <a href="contact.html">Контакты</a>
+            </nav>
+            
+            <button class="mobile-menu-btn" id="menu-toggle">☰</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="breadcrumbs">
+            <a href="index.html">Главная</a> > <a href="analytics.html">Аналитика</a> > <span>аналитика транспорта Москвы</span>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>Расширенная аналитика транспорта Москвы</h1>
+            <p>Глубокий анализ остановок, маршрутов и пассажиропотока с использованием данных портала data.mos.ru и машинного обучения</p>
+        
+            <div class="hero-buttons">
+                <a href="#map" class="btn"><i class="fas fa-map-marked-alt"></i> Интерактивная карта</a>
+                <a href="#analytics" class="btn btn-outline"><i class="fas fa-chart-bar"></i> Анализ данных</a>
+                <a href="#forecast" class="btn btn-accent"><i class="fas fa-crystal-ball"></i> Прогнозная аналитика</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Карта транспорта -->
+        <section class="map-section" id="map">
+            <h2 class="section-title"><i class="fas fa-map"></i> Интерактивная карта транспорта Москвы</h2>
+            <p class="section-subtitle">Реальное положение остановок и маршрутов общественного транспорта с использованием данных портала data.mos.ru</p>
+            
+            <div class="map-controls">
+                <div class="filter-group">
+                    <span class="filter-label">Типы транспорта:</span>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" class="filter-checkbox" data-type="bus" checked>
+                            <span>Автобус</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="filter-checkbox" data-type="tram" checked>
+                            <span>Трамвай</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="filter-checkbox" data-type="trolleybus" checked>
+                            <span>Троллейбус</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="filter-checkbox" data-type="metro" checked>
+                            <span>Метро</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="map-buttons">
+                    <button id="locate-btn" class="map-btn"><i class="fas fa-location-arrow"></i> Мое местоположение</button>
+                    <button id="heatmap-btn" class="map-btn"><i class="fas fa-fire"></i> Тепловая карта</button>
+                    <button id="reset-view-btn" class="map-btn"><i class="fas fa-globe-europe"></i> Сбросить вид</button>
+                    <button id="load-data-btn" class="map-btn"><i class="fas fa-download"></i> Загрузить данные</button>
+                </div>
+            </div>
+
+            <div class="loader" id="loader"><i class="fas fa-spinner"></i> Загрузка данных с data.mos.ru...</div>
+            
+            <div id="map-container" class="map-container"></div>
+            
+            <div class="map-legend">
+                <div class="legend-title"><i class="fas fa-info-circle"></i> Легенда</div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: blue;"></div>
+                    <span>Автобус</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: red;"></div>
+                    <span>Трамвай</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: green;"></div>
+                    <span>Троллейбус</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: orange;"></div>
+                    <span>Метро</span>
+                </div>
+            </div>
+            
+            <div class="stats-panel" id="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="stops-count">0</div>
+                    <div class="stat-label">Остановок</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="routes-count">0</div>
+                    <div class="stat-label">Маршрутов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="buses-count">0</div>
+                    <div class="stat-label">Автобусов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="trams-count">0</div>
+                    <div class="stat-label">Трамваев</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="trolleybuses-count">0</div>
+                    <div class="stat-label">Троллейбусов</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Панель управления -->
+        <section class="control-panel" id="control-panel">
+            <h2 class="section-title"><i class="fas fa-sliders-h"></i> Панель управления</h2>
+            
+            <div class="panel-grid">
+                <div class="panel fade-in" style="animation-delay: 0.1s">
+                    <div class="panel-header">
+                        <i class="fas fa-cogs"></i>
+                        <h2>Настройки системы</h2>
+                    </div>
+                    <div class="control-group">
+                        <label for="systemMode">Режим работы</label>
+                        <select id="systemMode">
+                            <option value="auto">Автоматический</option>
+                            <option value="manual">Ручной</option>
+                            <option value="test">Тестовый</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="updateInterval">Интервал обновления (мин)</label>
+                        <input type="number" id="updateInterval" value="5" min="1" max="60">
+                    </div>
+                    <button class="btn-control btn-block" onclick="saveSettings()"><i class="fas fa-save"></i> Сохранить настройки</button>
+                </div>
+
+                <div class="panel fade-in" style="animation-delay: 0.2s">
+                    <div class="panel-header">
+                        <i class="fas fa-chart-line"></i>
+                        <h2>Анализ данных</h2>
+                    </div>
+                    <div class="control-group">
+                        <label for="dataRange">Диапазон данных</label>
+                        <select id="dataRange">
+                            <option value="day">За день</option>
+                            <option value="week">За неделю</option>
+                            <option value="month">За месяц</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="dataType">Тип данных</label>
+                        <select id="dataType">
+                            <option value="performance">Производительность</option>
+                            <option value="usage">Использование</option>
+                            <option value="errors">Ошибки</option>
+                        </select>
+                    </div>
+                    <button class="btn-control btn-block" onclick="analyzeData()"><i class="fas fa-chart-bar"></i> Запустить анализ</button>
+                </div>
+
+                <div class="panel fade-in" style="animation-delay: 0.3s">
+                    <div class="panel-header">
+                        <i class="fas fa-database"></i>
+                        <h2>Управление данными</h2>
+                    </div>
+                    <div class="control-group">
+                        <label for="backupType">Тип резервной копии</label>
+                        <select id="backupType">
+                            <option value="full">Полная</option>
+                            <option value="incremental">Инкрементальная</option>
+                            <option value="differential">Дифференциальная</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="storageLocation">Место хранения</label>
+                        <select id="storageLocation">
+                            <option value="local">Локальное</option>
+                            <option value="cloud">Облачное</option>
+                            <option value="remote">Удаленное</option>
+                        </select>
+                    </div>
+                    <button class="btn-control btn-block" onclick="backupData()"><i class="fas fa-file-export"></i> Создать резервную копию</button>
+                </div>
+            </div>
+
+            <div class="panel fade-in" style="animation-delay: 0.4s">
+                <div class="panel-header">
+                    <i class="fas fa-terminal"></i>
+                    <h2>Результаты операций</h2>
+                </div>
+                <div class="result-area">
+                    <div class="result-title"><i class="fas fa-info-circle"></i> Статус системы:</div>
+                    <div id="operationResult">Готов к работе. Выберите действие выше.</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Аналитика данных -->
+        <section class="analytics-section" id="analytics">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Анализ данных транспорта</h2>
+            <p class="section-subtitle">Статистика и аналитика работы общественного транспорта Москвы на основе реальных данных</p>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3><i class="fas fa-bus"></i> Распределение транспорта по типам</h3>
+                    <p>Соотношение различных видов общественного транспорта в Москве</p>
+                    <div class="chart-container">
+                        <canvas id="transportTypeChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-users"></i> Пассажиропоток по часам</h3>
+                    <p>Динамика пассажиропотока в течение суток</p>
+                    <div class="chart-container">
+                        <canvas id="passengerFlowChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-map-marker-alt"></i> Топ-10 самых загруженных остановок</h3>
+                    <p>Остановки с наибольшим пассажиропотоком</p>
+                    <div class="chart-container">
+                        <canvas id="busyStopsChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-road"></i> Загруженность маршрутов</h3>
+                    <p>Рейтинг маршрутов по загруженности</p>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Маршрут</th>
+                                <th>Тип</th>
+                                <th>Загруженность</th>
+                                <th>Пассажиры/день</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routes-table">
+                            <!-- Данные будут заполнены скриптом -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Сравнительная аналитика -->
+        <section class="comparison-section">
+            <h2 class="section-title"><i class="fas fa-balance-scale"></i> Сравнительный анализ</h2>
+            <p class="section-subtitle">Сравнение эффективности разных видов транспорта и анализ по округам Москвы</p>
+            
+            <div class="comparison-grid">
+                <div>
+                    <h3>Сравнение пассажиропотока по типам транспорта</h3>
+                    <div class="comparison-chart">
+                        <canvas id="transportComparisonChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3>Распределение транспорта по округам Москвы</h3>
+                    <div class="comparison-chart">
+                        <canvas id="districtDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Прогнозная аналитика -->
+        <section class="forecast-section" id="forecast">
+            <h2 class="section-title"><i class="fas fa-crystal-ball"></i> Прогнозная аналитика</h2>
+            <p class="section-subtitle">Прогнозы и рекомендации по улучшению транспортной системы Москвы на основе анализа данных</p>
+            
+            <div class="forecast-grid">
+                <div class="forecast-card">
+                    <div class="forecast-header">
+                        <div class="forecast-icon" style="background-color: var(--primary);">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="forecast-content">
+                            <h4>Прогноз пассажиропотока</h4>
+                            <p>На следующие 6 месяцев</p>
+                        </div>
+                    </div>
+                    <p>Ожидается рост пассажиропотока на 8-12% в центральных округах Москвы. Рекомендуется увеличить количество транспорта на маршрутах 1, 5, 10.</p>
+                </div>
+                
+                <div class="forecast-card">
+                    <div class="forecast-header">
+                        <div class="forecast-icon" style="background-color: var(--accent);">
+                            <i class="fas fa-road"></i>
+                        </div>
+                        <div class="forecast-content">
+                            <h4>Оптимизация маршрутов</h4>
+                            <p>Рекомендации по изменению</p>
+                        </div>
+                    </div>
+                    <p>Анализ показывает, что маршруты 3, 7 и 15 имеют низкую эффективность. Рекомендуется объединить маршруты 3 и 7 для повышения загруженности.</p>
+                </div>
+                
+                <div class="forecast-card">
+                    <div class="forecast-header">
+                        <div class="forecast-icon" style="background-color: var(--warning);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="forecast-content">
+                            <h4>Оптимизация расписания</h4>
+                            <p>Улучшение интервалов движения</p>
+                        </div>
+                    </div>
+                    <p>В часы пик (8:00-10:00, 17:00-19:00) рекомендуется уменьшить интервалы движения на маршрутах 2, 4, 9 до 5-7 минут.</p>
+                </div>
+                
+                <div class="forecast-card">
+                    <div class="forecast-header">
+                        <div class="forecast-icon" style="background-color: var(--success);">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="forecast-content">
+                            <h4>Повышение эффективности</h4>
+                            <p>Рекомендации по улучшению</p>
+                        </div>
+                    </div>
+                    <p>Внедрение интеллектуальной системы управления транспортом позволит повысить эффективность на 15-20% и сократить время ожидания пассажиров.</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Прогноз загруженности по времени суток</h3>
+                <div class="chart-container">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Информационные панели -->
+        <section>
+            <h2 class="section-title"><i class="fas fa-info-circle"></i> Ключевые показатели</h2>
+            <p class="section-subtitle">Важные метрики и аналитические выводы по транспортной системе Москвы</p>
+            
+            <div class="info-panels">
+                <div class="info-panel">
+                    <h3><i class="fas fa-tachometer-alt"></i> Средняя скорость транспорта</h3>
+                    <p>Автобусы: <strong>18 км/ч</strong></p>
+                    <p>Трамваи: <strong>16 км/ч</strong></p>
+                    <p>Троллейбусы: <strong>17 км/ч</strong></p>
+                    <p>Общая средняя: <strong>17.2 км/ч</strong></p>
+                </div>
+                
+                <div class="info-panel">
+                    <h3><i class="fas fa-clock"></i> Интервалы движения</h3>
+                    <p>Пиковые часы: <strong>5-7 минут</strong></p>
+                    <p>Внепиковые часы: <strong>10-15 минут</strong></p>
+                    <p>Ночное время: <strong>20-30 минут</strong></p>
+                    <p>Средний интервал: <strong>9.2 минуты</strong></p>
+                </div>
+                
+                <div class="info-panel">
+                    <h3><i class="fas fa-user-friends"></i> Пассажиропоток</h3>
+                    <p>Ежедневно: <strong>4.2 млн человек</strong></p>
+                    <p>Автобусы: <strong>2.1 млн</strong></p>
+                    <p>Трамваи: <strong>0.8 млн</strong></p>
+                    <p>Троллейбусы: <strong>1.3 млн</strong></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-phone"></i> +7 (xxx) xxx-xx-xx</p>
+                    <p><i class="fas fa-envelope"></i> исур@company.ru</p>
+                    <p><i class="fas fa-clock"></i> Пн-Пт: 9:00 - 18:00</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Адрес</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> г.Москва ул. Павла Корчагина, д. 22</p>
+                    <p>БЦ "Корчагин Плаза", офис 405</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Социальные сети</h3>
+                    <p>Подпишитесь на наши обновления</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fab fa-vk"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy;2025 ИСУР. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="notification info" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <div>
+            <div id="notification-text">Уведомление</div>
+            <div class="progress-bar">
+                <div class="progress" id="notification-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // API ключ для доступа к data.mos.ru (необходимо зарегистрироваться на портале)
+        const API_KEY = 'ваш_api_ключ'; // Замените на свой ключ
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация карты
+            const moscowCenter = [55.7558, 37.6173];
+            const map = L.map('map-container').setView(moscowCenter, 12);
+            
+            // Добавление слоя карты
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Группы для слоев
+            const stopMarkers = L.layerGroup().addTo(map);
+            const routeLayers = L.layerGroup().addTo(map);
+            let heatmapLayer = null;
+            
+            // Цвета для разных типов транспорта
+            const transportColors = {
+                'bus': 'blue',
+                'tram': 'red', 
+                'trolleybus': 'green',
+                'metro': 'orange'
+            };
+            
+            // Иконки для разных типов транспорта
+            function getTransportIcon(type) {
+                return L.divIcon({
+                    className: 'transport-icon',
+                    html: `<div style="background-color: ${transportColors[type]}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.3);"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+            }
+            
+            // Получение названия типа транспорта
+            function getTransportName(type) {
+                const names = {
+                    'bus': 'Автобус',
+                    'tram': 'Трамвай',
+                    'trolleybus': 'Троллейбус',
+                    'metro': 'Метро'
+                };
+                return names[type] || type;
+            }
+            
+            // Функция для показа уведомлений
+            function showNotification(text, type = 'info', duration = 5000) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notification-text');
+                const progressBar = document.getElementById('notification-progress');
+                
+                notificationText.textContent = text;
+                notification.className = `notification ${type} show`;
+                
+                // Анимация прогрессбара
+                progressBar.style.width = '100%';
+                setTimeout(() => {
+                    progressBar.style.width = '0%';
+                }, 10);
+                
+                let width = 100;
+                const interval = duration / 100;
+                const intervalId = setInterval(() => {
+                    width -= 1;
+                    progressBar.style.width = width + '%';
+                    if (width <= 0) {
+                        clearInterval(intervalId);
+                        notification.classList.remove('show');
+                    }
+                }, interval);
+                
+                // Автоматическое скрытие
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            }
+            
+            // Функция для загрузки данных с data.mos.ru
+            async function loadDataFromMosRu() {
+                const loader = document.getElementById('loader');
+                loader.style.display = 'block';
+                
+                try {
+                    // Очистка предыдущих данных
+                    stopMarkers.clearLayers();
+                    routeLayers.clearLayers();
+                    
+                    // Показываем уведомление
+                    showNotification('Начинаем загрузку данных транспорта...', 'info');
+                    
+                    // Загрузка данных об остановках (пример ID набора данных)
+                    const stopsResponse = await fetch(`https://apidata.mos.ru/v1/datasets/752/rows?api_key=${API_KEY}`);
+                    const stopsData = await stopsResponse.json();
+                    
+                    // Обработка данных об остановках
+                    let stopsCount = 0;
+                    let busesCount = 0;
+                    let tramsCount = 0;
+                    let trolleybusesCount = 0;
+                    let metroCount = 0;
+                    
+                    stopsData.forEach(item => {
+                        const properties = item.Cells;
+                        if (properties.Latitude && properties.Longitude) {
+                            // Определяем тип транспорта по названию остановки
+                            let transportType = 'bus';
+                            const name = properties.Name || '';
+                            
+                            if (name.includes('трамвай') || name.includes('трам.')) {
+                                transportType = 'tram';
+                                tramsCount++;
+                            } else if (name.includes('троллейбус') || name.includes('трол.')) {
+                                transportType = 'trolleybus';
+                                trolleybusesCount++;
+                            } else if (name.includes('метро') || name.includes('ст.м.')) {
+                                transportType = 'metro';
+                                metroCount++;
+                            } else {
+                                busesCount++;
+                            }
+                            
+                            const marker = L.marker([properties.Latitude, properties.Longitude], {
+                                icon: getTransportIcon(transportType)
+                            }).bindPopup(`
+                                <div style="text-align: center; min-width: 200px;">
+                                    <h3>${name}</h3>
+                                    <p>Тип: ${getTransportName(transportType)}</p>
+                                    ${properties.Number ? `<p>Номер: ${properties.Number}</p>` : ''}
+                                    ${properties.Address ? `<p>Адрес: ${properties.Address}</p>` : ''}
+                                </div>
+                            `);
+                            
+                            marker.transportType = transportType;
+                            stopMarkers.addLayer(marker);
+                            stopsCount++;
+                        }
+                    });
+                    
+                    // Загрузка данных о маршрутах (пример ID набора данных)
+                    const routesResponse = await fetch(`https://apidata.mos.ru/v1/datasets/773/rows?api_key=${API_KEY}`);
+                    const routesData = await routesResponse.json();
+                    
+                    // Обработка данных о маршрутах
+                    let routesCount = 0;
+                    
+                    routesData.forEach(item => {
+                        const properties = item.Cells;
+                        if (properties.RoutePath && properties.RoutePath.coordinates) {
+                            const coordinates = properties.RoutePath.coordinates.map(coord => [coord[1], coord[0]]);
+                            
+                            // Определяем тип транспорта
+                            let transportType = 'bus';
+                            const routeName = properties.RouteName || '';
+                            
+                            if (routeName.includes('трамвай') || routeName.includes('трам.')) {
+                                transportType = 'tram';
+                            } else if (routeName.includes('троллейбус') || routeName.includes('трол.')) {
+                                transportType = 'trolleybus';
+                            } else if (routeName.includes('метро') || routeName.includes('ст.м.')) {
+                                transportType = 'metro';
+                            }
+                            
+                            const polyline = L.polyline(coordinates, {
+                                color: transportColors[transportType],
+                                weight: 4,
+                                opacity: 0.7
+                            }).bindPopup(`
+                                <div style="text-align: center; min-width: 200px;">
+                                    <h3>Маршрут: ${routeName}</h3>
+                                    <p>Тип: ${getTransportName(transportType)}</p>
+                                    ${properties.OperatingHours ? `<p>Время работы: ${properties.OperatingHours}</p>` : ''}
+                                </div>
+                            `);
+                            
+                            polyline.transportType = transportType;
+                            routeLayers.addLayer(polyline);
+                            routesCount++;
+                        }
+                    });
+                    
+                    // Обновление статистики
+                    updateStats(stopsCount, routesCount, busesCount, tramsCount, trolleybusesCount, metroCount);
+                    
+                    // Масштабирование карты чтобы показать все данные
+                    if (stopsCount > 0) {
+                        const group = new L.featureGroup(stopMarkers.getLayers());
+                        map.fitBounds(group.getBounds().pad(0.1));
+                    }
+                    
+                    // Инициализация графиков
+                    initializeCharts(stopsData, routesData);
+                    
+                    // Показываем уведомление об успехе
+                    showNotification(`Данные успешно загружены: ${stopsCount} остановок, ${routesCount} маршрутов`, 'success');
+                    
+                } catch (error) {
+                    console.error('Ошибка загрузки данных:', error);
+                    showNotification('Не удалось загрузить данные. Проверьте API ключ и подключение к интернету.', 'error');
+                } finally {
+                    loader.style.display = 'none';
+                }
+            }
+            
+            // Обновление статистики
+            function updateStats(stops, routes, buses, trams, trolleybuses, metro = 0) {
+                document.getElementById('stops-count').textContent = stops.toLocaleString();
+                document.getElementById('routes-count').textContent = routes.toLocaleString();
+                document.getElementById('buses-count').textContent = buses.toLocaleString();
+                document.getElementById('trams-count').textContent = trams.toLocaleString();
+                document.getElementById('trolleybuses-count').textContent = trolleybuses.toLocaleString();
+            }
+            
+            // Инициализация графиков
+            function initializeCharts(stops, routes) {
+                // Распределение транспорта по типам
+                const transportTypeCtx = document.getElementById('transportTypeChart').getContext('2d');
+                
+                // Подсчет количества остановок по типам
+                const busCount = stops.filter(stop => stop.Cells.Name && 
+                    (!stop.Cells.Name.includes('трамвай') && 
+                     !stop.Cells.Name.includes('троллейбус') && 
+                     !stop.Cells.Name.includes('метро'))).length;
+                
+                const tramCount = stops.filter(stop => stop.Cells.Name && 
+                    stop.Cells.Name.includes('трамвай')).length;
+                
+                const trolleybusCount = stops.filter(stop => stop.Cells.Name && 
+                    stop.Cells.Name.includes('троллейбус')).length;
+                
+                const metroCount = stops.filter(stop => stop.Cells.Name && 
+                    stop.Cells.Name.includes('метро')).length;
+                
+                new Chart(transportTypeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Автобусы', 'Трамваи', 'Троллейбусы', 'Метро'],
+                        datasets: [{
+                            data: [busCount, tramCount, trolleybusCount, metroCount],
+                            backgroundColor: [
+                                transportColors.bus,
+                                transportColors.tram,
+                                transportColors.trolleybus,
+                                transportColors.metro
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+                
+                // Пассажиропоток по часам
+                const passengerFlowCtx = document.getElementById('passengerFlowChart').getContext('2d');
+                const hours = Array.from({length: 24}, (_, i) => i);
+                const passengerData = hours.map(hour => {
+                    // Имитация данных пассажиропотока
+                    if (hour >= 7 && hour <= 9) return Math.floor(Math.random() * 1000) + 4000; // Утро
+                    if (hour >= 17 && hour <= 19) return Math.floor(Math.random() * 1000) + 3500; // Вечер
+                    if (hour >= 22 || hour <= 5) return Math.floor(Math.random() * 500) + 200; // Ночь
+                    return Math.floor(Math.random() * 800) + 1500; // День
+                });
+                
+                new Chart(passengerFlowCtx, {
+                    type: 'line',
+                    data: {
+                        labels: hours.map(h => h + ':00'),
+                        datasets: [{
+                            label: 'Пассажиропоток (чел/час)',
+                            data: passengerData,
+                            borderColor: transportColors.bus,
+                            backgroundColor: 'rgba(29, 93, 235, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Пассажиров в час'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Топ-10 самых загруженных остановок
+                const busyStopsCtx = document.getElementById('busyStopsChart').getContext('2d');
+                
+                // Создаем тестовые данные для топ-10 остановок
+                const topStops = stops.slice(0, 10).map((stop, index) => {
+                    return {
+                        name: stop.Cells.Name || `Остановка ${index + 1}`,
+                        passengers: Math.floor(Math.random() * 10000) + 5000
+                    };
+                });
+                
+                new Chart(busyStopsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: topStops.map(stop => stop.name.split(' ').slice(0, 2).join(' ')),
+                        datasets: [{
+                            label: 'Пассажиропоток (чел/день)',
+                            data: topStops.map(stop => stop.passengers),
+                            backgroundColor: topStops.map(() => {
+                                const colors = [transportColors.bus, transportColors.tram, transportColors.trolleybus, transportColors.metro];
+                                return colors[Math.floor(Math.random() * colors.length)];
+                            }),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        scales: {
+                            x: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                
+                // Сравнение пассажиропотока по типам транспорта
+                const transportComparisonCtx = document.getElementById('transportComparisonChart').getContext('2d');
+                
+                new Chart(transportComparisonCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+                        datasets: [
+                            {
+                                label: 'Автобусы',
+                                data: [2100000, 2150000, 2200000, 2180000, 2250000, 1800000, 1500000],
+                                backgroundColor: transportColors.bus
+                            },
+                            {
+                                label: 'Трамваи',
+                                data: [800000, 820000, 830000, 840000, 850000, 700000, 600000],
+                                backgroundColor: transportColors.tram
+                            },
+                            {
+                                label: 'Троллейбусы',
+                                data: [1300000, 1320000, 1350000, 1330000, 1360000, 1100000, 900000],
+                                backgroundColor: transportColors.trolleybus
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Пассажиров в день'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Распределение транспорта по округам Москвы
+                const districtDistributionCtx = document.getElementById('districtDistributionChart').getContext('2d');
+                
+                new Chart(districtDistributionCtx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: ['ЦАО', 'САО', 'СВАО', 'ВАО', 'ЮВАО', 'ЮАО', 'ЮЗАО', 'ЗАО', 'СЗАО'],
+                        datasets: [{
+                            data: [15, 12, 11, 10, 9, 13, 14, 8, 8],
+                            backgroundColor: [
+                                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+                                '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            }
+                        }
+                    }
+                });
+                
+                // Прогнозная аналитика
+                const forecastCtx = document.getElementById('forecastChart').getContext('2d');
+                
+                new Chart(forecastCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+                        datasets: [
+                            {
+                                label: '2023 (факт)',
+                                data: [3800000, 3900000, 4000000, 4100000, 4200000, 4100000, 3900000, 3800000, 4000000, 4100000, 4200000, 4300000],
+                                borderColor: '#1D5DEB',
+                                backgroundColor: 'rgba(29, 93, 235, 0.1)',
+                                borderWidth: 2,
+                                fill: true
+                            },
+                            {
+                                label: '2024 (прогноз)',
+                                data: [4300000, 4400000, 4500000, 4600000, 4700000, 4600000, 4500000, 4400000, 4600000, 4700000, 4800000, 4900000],
+                                borderColor: '#00C896',
+                                backgroundColor: 'rgba(0, 200, 150, 0.1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Пассажиров в день'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Заполнение таблицы маршрутов
+                populateRoutesTable(routes);
+            }
+            
+            // Заполнение таблицы маршрутов
+            function populateRoutesTable(routes) {
+                const tableBody = document.getElementById('routes-table');
+                tableBody.innerHTML = '';
+                
+                routes.slice(0, 4).forEach((route, index) => {
+                    const row = document.createElement('tr');
+                    
+                    // Определяем уровень загруженности
+                    const load = Math.floor(Math.random() * 40) + 60;
+                    let loadLevel = 'Низкая';
+                    let loadClass = 'success';
+                    if (load > 80) {
+                        loadLevel = 'Очень высокая';
+                        loadClass = 'danger';
+                    } else if (load > 70) {
+                        loadLevel = 'Высокая';
+                        loadClass = 'warning';
+                    } else if (load > 60) {
+                        loadLevel = 'Средняя';
+                        loadClass = 'info';
+                    }
+                    
+                    // Определяем тип транспорта
+                    let transportType = 'bus';
+                    const routeName = route.Cells.RouteName || '';
+                    
+                    if (routeName.includes('трамвай') || routeName.includes('трам.')) {
+                        transportType = 'tram';
+                    } else if (routeName.includes('троллейбус') || routeName.includes('трол.')) {
+                        transportType = 'trolleybus';
+                    } else if (routeName.includes('метро') || routeName.includes('ст.м.')) {
+                        transportType = 'metro';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${routeName || `Маршрут ${index + 1}`}</td>
+                        <td>${getTransportName(transportType)}</td>
+                        <td><span class="${loadClass}">${loadLevel} (${load}%)</span></td>
+                        <td>${Math.floor(Math.random() * 50000) + 20000}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // Создание тепловой карты
+            function createHeatmapData(stops) {
+                const heatmapData = stops.map(stop => {
+                    // Интенсивность основана на пассажиропотоке
+                    const intensity = Math.random(); // Заглушка для демонстрации
+                    return [stop.Cells.Latitude, stop.Cells.Longitude, intensity];
+                });
+                
+                // Простая реализация тепловой карты с помощью кругов
+                if (window.heatmapEnabled) {
+                    // Удаляем предыдущую тепловую карту
+                    if (heatmapLayer) {
+                        map.removeLayer(heatmapLayer);
+                    }
+                    
+                    heatmapLayer = L.layerGroup();
+                    
+                    stops.forEach(stop => {
+                        const intensity = Math.random();
+                        const radius = Math.sqrt(intensity) * 50; // Радиус зависит от интенсивности
+                        
+                        const circle = L.circle([stop.Cells.Latitude, stop.Cells.Longitude], {
+                            color: 'red',
+                            fillColor: '#f03',
+                            fillOpacity: intensity * 0.7,
+                            radius: radius
+                        });
+                        
+                        heatmapLayer.addLayer(circle);
+                    });
+                    
+                    map.addLayer(heatmapLayer);
+                }
+            }
+            
+            // Обработчики для фильтров
+            const filterCheckboxes = document.querySelectorAll('.filter-checkbox');
+            
+            filterCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const type = this.dataset.type;
+                    const isChecked = this.checked;
+                    
+                    // Показать/скрыть остановки
+                    stopMarkers.eachLayer(layer => {
+                        if (layer.transportType === type) {
+                            if (isChecked) {
+                                map.addLayer(layer);
+                            } else {
+                                map.removeLayer(layer);
+                            }
+                        }
+                    });
+                    
+                    // Показать/скрыть маршруты
+                    routeLayers.eachLayer(layer => {
+                        if (layer.transportType === type) {
+                            if (isChecked) {
+                                map.addLayer(layer);
+                            } else {
+                                map.removeLayer(layer);
+                            }
+                        }
+                    });
+                });
+            });
+            
+            // Переменная для отслеживания состояния тепловой карты
+            window.heatmapEnabled = false;
+            
+            // Кнопка тепловой карты
+            document.getElementById('heatmap-btn').addEventListener('click', function() {
+                window.heatmapEnabled = !window.heatmapEnabled;
+                
+                if (window.heatmapEnabled) {
+                    this.innerHTML = '<i class="fas fa-fire"></i> Скрыть тепловую карту';
+                    this.style.background = '#FF6B35';
+                    this.style.color = 'white';
+                    createHeatmapData(window.currentStops || []);
+                } else {
+                    this.innerHTML = '<i class="fas fa-fire"></i> Тепловая карта';
+                    this.style.background = '';
+                    this.style.color = '';
+                    if (heatmapLayer) {
+                        map.removeLayer(heatmapLayer);
+                    }
+                }
+            });
+            
+            // Кнопка определения местоположения
+            document.getElementById('locate-btn').addEventListener('click', function() {
+                if ("geolocation" in navigator) {
+                    navigator.geolocation.getCurrentPosition(position => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        map.setView([lat, lng], 15);
+                        
+                        // Добавить маркер текущего местоположения
+                        L.marker([lat, lng], {
+                            icon: L.divIcon({
+                                className: 'current-location-icon',
+                                html: '<div style="background-color: #1D5DEB; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.3);"></div>',
+                                iconSize: [22, 22],
+                                iconAnchor: [11, 11]
+                            })
+                        }).addTo(map).bindPopup('Ваше местоположение').openPopup();
+                        
+                        showNotification('Ваше местоположение определено', 'success');
+                    }, error => {
+                        showNotification('Не удалось определить ваше местоположение. Проверьте настройки геолокации.', 'error');
+                    });
+                } else {
+                    showNotification('Геолокация не поддерживается вашим браузером.', 'error');
+                }
+            });
+            
+            // Кнопка сброса вида
+            document.getElementById('reset-view-btn').addEventListener('click', function() {
+                map.setView(moscowCenter, 12);
+                showNotification('Вид карты сброшен', 'info');
+            });
+            
+            // Кнопка загрузки данных
+            document.getElementById('load-data-btn').addEventListener('click', function() {
+                if (API_KEY === 'ваш_api_ключ') {
+                    showNotification('Пожалуйста, укажите ваш API ключ от data.mos.ru в коде страницы.', 'error');
+                    return;
+                }
+                loadDataFromMosRu();
+            });
+            
+            // Мобильное меню
+            document.getElementById('menu-toggle').addEventListener('click', function() {
+                const nav = document.getElementById('main-nav');
+                nav.classList.toggle('active');
+            });
+            
+            // Закрытие меню при клике вне его
+            document.addEventListener('click', function(event) {
+                const nav = document.getElementById('main-nav');
+                const menuBtn = document.getElementById('menu-toggle');
+                
+                if (!nav.contains(event.target) && !menuBtn.contains(event.target) && nav.classList.contains('active')) {
+                    nav.classList.remove('active');
+                }
+            });
+            
+            // Загрузка данных при открытии страницы (если указан API ключ)
+            if (API_KEY !== 'ваш_api_ключ') {
+                loadDataFromMosRu();
+            } else {
+                // Используем тестовые данные, если API ключ не указан
+                loadTestData();
+            }
+            
+            // Функция для загрузки тестовых данных
+            function loadTestData() {
+                // Тестовые данные об остановках
+                const testStops = [
+                    {Cells: {Name: 'Метро Китай-город', Latitude: 55.7557, Longitude: 37.6312}},
+                    {Cells: {Name: 'Метро Лубянка', Latitude: 55.7597, Longitude: 37.6252}},
+                    {Cells: {Name: 'Метро Охотный ряд', Latitude: 55.7570, Longitude: 37.6168}},
+                    {Cells: {Name: 'Метро Библиотека им. Ленина', Latitude: 55.7520, Longitude: 37.6096}},
+                    {Cells: {Name: 'Метро Александровский сад', Latitude: 55.7525, Longitude: 37.6087}},
+                    {Cells: {Name: 'Метро Арбатская', Latitude: 55.7522, Longitude: 37.6035}},
+                    {Cells: {Name: 'Метро Боровицкая', Latitude: 55.7505, Longitude: 37.6091}},
+                    {Cells: {Name: 'Метро Пушкинская', Latitude: 55.7657, Longitude: 37.6052}},
+                    {Cells: {Name: 'Метро Тверская', Latitude: 55.7654, Longitude: 37.6035}},
+                    {Cells: {Name: 'Метро Чеховская', Latitude: 55.7659, Longitude: 37.6082}},
+                    {Cells: {Name: 'Метро Театральная', Latitude: 55.7586, Longitude: 37.6174}},
+                    {Cells: {Name: 'Метро Новокузнецкая', Latitude: 55.7423, Longitude: 37.6291}},
+                    {Cells: {Name: 'Метро Павелецкая', Latitude: 55.7313, Longitude: 37.6367}},
+                    {Cells: {Name: 'Метро Пролетарская', Latitude: 55.7316, Longitude: 37.6663}},
+                    {Cells: {Name: 'Метро Таганская', Latitude: 55.7424, Longitude: 37.6531}},
+                    {Cells: {Name: 'Метро Курская', Latitude: 55.7586, Longitude: 37.6594}},
+                    {Cells: {Name: 'Метро Комсомольская', Latitude: 55.7766, Longitude: 37.6555}},
+                    {Cells: {Name: 'Метро Красные Ворота', Latitude: 55.7693, Longitude: 37.6494}},
+                    {Cells: {Name: 'Метро Чистые пруды', Latitude: 55.7649, Longitude: 37.6386}},
+                    {Cells: {Name: 'Метро Сретенский бульвар', Latitude: 55.7661, Longitude: 37.6353}},
+                    {Cells: {Name: 'Метро Тургеневская', Latitude: 55.7647, Longitude: 37.6365}},
+                    {Cells: {Name: 'Метро Сухаревская', Latitude: 55.7721, Longitude: 37.6324}},
+                    {Cells: {Name: 'Метро Цветной бульвар', Latitude: 55.7718, Longitude: 37.6208}},
+                    {Cells: {Name: 'Метро Трубная', Latitude: 55.7678, Longitude: 37.6220}},
+                    {Cells: {Name: 'Метро Достоевская', Latitude: 55.7815, Longitude: 37.6138}}
+                ];
+                
+                // Тестовые маршруты
+                const testRoutes = [
+                    {Cells: {RouteName: 'Автобус 1', RoutePath: {coordinates: [[37.6312, 55.7557], [37.6252, 55.7597], [37.6168, 55.7570]]}}},
+                    {Cells: {RouteName: 'Трамвай 2', RoutePath: {coordinates: [[37.6096, 55.7520], [37.6087, 55.7525], [37.6035, 55.7522]]}}},
+                    {Cells: {RouteName: 'Троллейбус 3', RoutePath: {coordinates: [[37.6091, 55.7505], [37.6052, 55.7657], [37.6035, 55.7654]]}}},
+                    {Cells: {RouteName: 'Метро Сокольническая', RoutePath: {coordinates: [[37.6082, 55.7659], [37.6174, 55.7586], [37.6291, 55.7423]]}}},
+                    {Cells: {RouteName: 'Автобус 5', RoutePath: {coordinates: [[37.6367, 55.7313], [37.6663, 55.7316], [37.6531, 55.7424]]}}}
+                ];
+                
+                // Добавление остановок на карту
+                testStops.forEach(stop => {
+                    // Определяем тип транспорта по названию остановки
+                    let transportType = 'bus';
+                    const name = stop.Cells.Name || '';
+                    
+                    if (name.includes('трамвай') || name.includes('трам.')) {
+                        transportType = 'tram';
+                    } else if (name.includes('троллейбус') || name.includes('трол.')) {
+                        transportType = 'trolleybus';
+                    } else if (name.includes('метро') || name.includes('ст.м.')) {
+                        transportType = 'metro';
+                    }
+                    
+                    const marker = L.marker([stop.Cells.Latitude, stop.Cells.Longitude], {
+                        icon: getTransportIcon(transportType)
+                    }).bindPopup(`
+                        <div style="text-align: center; min-width: 200px;">
+                            <h3>${name}</h3>
+                            <p>Тип: ${getTransportName(transportType)}</p>
+                        </div>
+                    `);
+                    
+                    marker.transportType = transportType;
+                    stopMarkers.addLayer(marker);
+                });
+                
+                // Добавление маршрутов на карту
+                testRoutes.forEach(route => {
+                    // Определяем тип транспорта
+                    let transportType = 'bus';
+                    const routeName = route.Cells.RouteName || '';
+                    
+                    if (routeName.includes('трамвай') || routeName.includes('трам.')) {
+                        transportType = 'tram';
+                    } else if (routeName.includes('троллейбус') || routeName.includes('трол.')) {
+                        transportType = 'trolleybus';
+                    } else if (routeName.includes('метро') || routeName.includes('ст.м.')) {
+                        transportType = 'metro';
+                    }
+                    
+                    const coordinates = route.Cells.RoutePath.coordinates.map(coord => [coord[1], coord[0]]);
+                    
+                    const polyline = L.polyline(coordinates, {
+                        color: transportColors[transportType],
+                        weight: 4,
+                        opacity: 0.7
+                    }).bindPopup(`
+                        <div style="text-align: center; min-width: 200px;">
+                            <h3>${routeName}</h3>
+                            <p>Тип: ${getTransportName(transportType)}</p>
+                        </div>
+                    `);
+                    
+                    polyline.transportType = transportType;
+                    routeLayers.addLayer(polyline);
+                });
+                
+                // Обновление статистики
+                const busCount = testStops.filter(stop => {
+                    const name = stop.Cells.Name || '';
+                    return !name.includes('трамвай') && !name.includes('троллейбус') && !name.includes('метро');
+                }).length;
+                
+                const tramCount = testStops.filter(stop => {
+                    const name = stop.Cells.Name || '';
+                    return name.includes('трамвай');
+                }).length;
+                
+                const trolleybusCount = testStops.filter(stop => {
+                    const name = stop.Cells.Name || '';
+                    return name.includes('троллейбус');
+                }).length;
+                
+                const metroCount = testStops.filter(stop => {
+                    const name = stop.Cells.Name || '';
+                    return name.includes('метро');
+                }).length;
+                
+                updateStats(testStops.length, testRoutes.length, busCount, tramCount, trolleybusCount, metroCount);
+                
+                // Инициализация графиков
+                initializeCharts(testStops, testRoutes);
+                
+                showNotification('Загружены демонстрационные данные. Укажите API ключ для загрузки реальных данных.', 'info', 7000);
+            }
+        });
+        
+        // Функции для панели управления
+        function saveSettings() {
+            const systemMode = document.getElementById('systemMode').value;
+            const updateInterval = document.getElementById('updateInterval').value;
+            
+            // Анимация прогресс-бара
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = '0%';
+            
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+            }, 10);
+            
+            document.getElementById('operationResult').innerHTML = `
+                <p>Настройки успешно сохранены!</p>
+                <p>Режим работы: <strong>${systemMode}</strong></p>
+                <p>Интервал обновления: <strong>${updateInterval} минут</strong></p>
+                <p>Время сохранения: <strong>${new Date().toLocaleTimeString()}</strong></p>
+            `;
+            
+            showNotification('Настройки системы сохранены', 'success');
+        }
+
+        function analyzeData() {
+            const dataRange = document.getElementById('dataRange').value;
+            const dataType = document.getElementById('dataType').value;
+            
+            // Анимация прогресс-бара
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = '0%';
+            
+            // Имитация загрузки
+            document.getElementById('operationResult').innerHTML = '<p>Анализ данных... <i class="fas fa-spinner fa-spin"></i></p>';
+            
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 5;
+                progressBar.style.width = progress + '%';
+                if (progress >= 100) clearInterval(progressInterval);
+            }, 100);
+            
+            setTimeout(() => {
+                const results = {
+                    'performance': 'Производительность системы стабильна. Пиковая нагрузка в 10:00-12:00.',
+                    'usage': 'Использование ресурсов в норме. Средняя загрузка CPU: 45%.',
+                    'errors': 'Обнаружено 3 предупреждения. Критических ошибок нет.'
+                };
+                
+                const ranges = {
+                    'day': 'за последние 24 часа',
+                    'week': 'за последнюю неделю',
+                    'month': 'за последний месяц'
+                };
+                
+                document.getElementById('operationResult').innerHTML = `
+                    <p>Анализ завершен успешно!</p>
+                    <p>Тип данных: <strong>${dataType}</strong></p>
+                    <p>Период: <strong>${ranges[dataRange]}</strong></p>
+                    <p>Результат: <strong>${results[dataType]}</strong></p>
+                `;
+                
+                showNotification('Анализ данных завершен', 'success');
+            }, 2000);
+        }
+
+        function backupData() {
+            const backupType = document.getElementById('backupType').value;
+            const storageLocation = document.getElementById('storageLocation').value;
+            
+            // Анимация прогресс-бара
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = '0%';
+            
+            // Имитация процесса резервного копирования
+            document.getElementById('operationResult').innerHTML = '<p>Создание резервной копии... <i class="fas fa-spinner fa-spin"></i></p>';
+            
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 2;
+                progressBar.style.width = progress + '%';
+                if (progress >= 100) clearInterval(progressInterval);
+            }, 50);
+            
+            setTimeout(() => {
+                const types = {
+                    'full': 'Полная резервная копия',
+                    'incremental': 'Инкрементальная резервная копия',
+                    'differential': 'Дифференциальная резервная копия'
+                };
+                
+                const locations = {
+                    'local': 'локальное хранилище',
+                    'cloud': 'облачное хранилище',
+                    'remote': 'удаленный сервер'
+                };
+                
+                document.getElementById('operationResult').innerHTML = `
+                    <p>Резервное копирование завершено успешно!</p>
+                    <p>Тип копии: <strong>${types[backupType]}</strong></p>
+                    <p>Место хранения: <strong>${locations[storageLocation]}</strong></p>
+                    <p>Размер: <strong>${Math.round(Math.random() * 1000)} МБ</strong></p>
+                    <p>Время завершения: <strong>${new Date().toLocaleTimeString()}</strong></p>
+                `;
+                
+                showNotification('Резервное копирование завершено', 'success');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

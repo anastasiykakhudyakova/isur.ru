@@ -1,0 +1,4 @@
+<svg width="200" height="60" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="60" fill="#0066cc" rx="10"/>
+  <text x="100" y="35" text-anchor="middle" fill="white" font-family="Arial" font-size="20" font-weight="bold">Мой Сайт</text>
+</svg>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Связаться с нами - ИСУР</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+        :root {
+            --primary: #1D5DEB;
+            --primary-dark: #0F4ACB;
+            --primary-light: #3A7BFF;
+            --secondary: #FF6B35;
+            --accent: #00C896;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+             --gy: #b2cef5;
+            --gray: #64748B;
+            --gray-light: #E2E8F0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s ease;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --border-radius: 12px;
+        }
+ * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        
+        body {
+            background-color:var(--gy);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка с стеклянным эффектом */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: rgb(255, 255, 255);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 0;
+        }
+        
+        .logo img {
+            height: 50px;
+            width: auto;
+            
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 500;
+            color: rgb(13, 2, 56);
+        }
+        
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            padding: 8px 0;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: rgb(255, 255, 255);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover:after {
+            width: 100%;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* Хлебные крошки */
+        .breadcrumbs {
+            padding: 20px 0 10px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .breadcrumbs a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .breadcrumbs a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        
+        .breadcrumbs span {
+            color: var(--gray);
+        }
+        /* Заголовок страницы */
+        .page-header {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .page-title {
+            font-size: 36px;
+            color: #1D5DEB;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .page-description {
+            font-size: 18px;
+            color: #555;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* Основное содержимое */
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+        }
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin: 30px 0;
+        }
+        
+        .contact-form {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+        
+        .contact-info {
+            background: #e3f2fd;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #1D5DEB;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #1D5DEB;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1D5DEB;
+            box-shadow: 0 0 5px rgba(29, 93, 235, 0.3);
+        }
+        
+        .form-group textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        
+        .required {
+            color: #dc3545;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(to right, #1D5DEB, #3A7BFF);
+            color: white;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(to right, #0f4fd3, #1D5DEB);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(29, 93, 235, 0.4);
+        }
+        
+        .contact-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .contact-item h3 {
+            color: #1D5DEB;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-item p {
+            margin: 8px 0;
+            color: #555;
+        }
+        
+        /* Карта */
+        .map-container {
+            margin-top: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .map-container iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+        }
+        
+        /* FAQ секция */
+        .faq-section {
+            margin-top: 50px;
+        }
+        
+        .faq-title {
+            font-size: 24px;
+            color: #1D5DEB;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1D5DEB;
+        }
+        
+        .faq-item {
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            padding: 15px 20px;
+            background: #e3f2fd;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .faq-answer {
+            padding: 20px;
+            display: none;
+        }
+        
+        .faq-active .faq-answer {
+            display: block;
+        }
+        
+        /* Футер */
+        footer {
+            background-color: #1a3a7a;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 80px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-weight: 500;
+            font-size: 18px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-section h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background-color: #3A7BFF;
+        }
+        
+        .footer-section p {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        
+        .footer-bottom {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        /* Сообщения об успехе/ошибке */
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .contact-grid {
+                gap: 30px;
+            }
+            
+            .page-title {
+                font-size: 32px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .logo-container {
+                justify-content: center;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+            }
+            
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-title {
+                font-size: 28px;
+            }
+            
+            .page-description {
+                font-size: 16px;
+            }
+            
+            .main-content {
+                padding: 30px 20px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .footer-section {
+                text-align: center;
+            }
+            
+            .footer-section h3:after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo img {
+                height: 50px;
+            }
+            
+            .logo-text {
+                font-size: 18px;
+            }
+            
+            nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .page-title {
+                font-size: 24px;
+            }
+            
+            .contact-form, .contact-info {
+                padding: 20px;
+            }
+            
+            .btn-submit {
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo-container">
+                <div class="logo">
+                    <img src="images/logo.svg" style="height: 50px; width: auto;" alt="ИСУР Логотип">
+                </div>
+                <div class="logo-text"></div>
+            </div>
+            
+            <nav id="mainNav">
+                <a href="index.html">Главная</a>
+                <a href="about.html">О нас</a>
+                <a href="services.html">Цифровой помощник</a>
+                <a href="analytics.html">Аналитика</a>
+                <a href="contact.html" style="color: #ffd700;">Контакты</a>
+            </nav>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="breadcrumbs">
+            <a href="index.html">Главная</a> > <span>Контакты</span>
+        </div>
+        
+        <div class="page-header">
+            <h1 class="page-title">Связаться с нами</h1>
+            <p class="page-description">Есть вопросы или предложения? Мы всегда готовы помочь вам. Свяжитесь с нами удобным для вас способом.</p>
+        </div>
+        
+        <div class="main-content">
+            <div id="alertBox"></div>
+            
+            <div class="contact-grid">
+                <div class="contact-form">
+                    <h2><i class="fas fa-envelope"></i> Форма обратной связи</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label>Фамилия <span class="required">*</span></label>
+                            <input type="text" id="lastName" placeholder="Иванов" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Имя <span class="required">*</span></label>
+                            <input type="text" id="firstName" placeholder="Иван" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Электронная почта <span class="required">*</span></label>
+                            <input type="email" id="email" placeholder="ivanov.aa@mail.ru" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="tel" id="phone" placeholder="+7 (XXX) XXX-XX-XX">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Тема обращения <span class="required">*</span></label>
+                            <select id="subject" required>
+                                <option value="">Выберите тему</option>
+                                <option value="general">Общий вопрос</option>
+                                <option value="technical">Техническая поддержка</option>
+                                <option value="partnership">Сотрудничество</option>
+                                <option value="suggestion">Предложение по улучшению</option>
+                                <option value="complaint">Жалоба</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Сообщение <span class="required">*</span></label>
+                            <textarea id="message" placeholder="Напишите ваше сообщение здесь..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">Отправить сообщение</button>
+                    </form>
+                </div>
+                
+                <div class="contact-info">
+                    <h2><i class="fas fa-info-circle"></i> Контактная информация</h2>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fas fa-map-marker-alt"></i> Адрес</h3>
+                        <p>г. Москва, ул. Павла Корчагина, д. 22</p>
+                        <p>Бизнес-центр "ИСУР", офис 405</p>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fas fa-phone"></i> Телефоны</h3>
+                        <p>Общий: +7 (495) 123-45-67</p>
+                        <p>Тех. поддержка: +7 (495) 123-45-68</p>
+                        <p>Отдел сотрудничества: +7 (495) 123-45-69</p>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fas fa-envelope"></i> Электронная почта</h3>
+                        <p>Общие вопросы: info@isur.ru</p>
+                        <p>Тех. поддержка: support@isur.ru</p>
+                        <p>Сотрудничество: partner@isur.ru</p>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fas fa-clock"></i> Часы работы</h3>
+                        <p>Пн-Пт: 9:00 - 18:00</p>
+                        <p>Сб-Вс: выходные</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="map-container">
+                <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A5b4c13b5f5a3e1d9d5a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b3a7c1a7c5b极简主义风格，只显示地图" frameborder="0"></iframe>
+            </div>
+            
+            <div class="faq-section">
+                <h2 class="faq-title">Часто задаваемые вопросы</h2>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Как быстро вы отвечаете на запросы?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Мы стараемся отвечать на все запросы в течение 24 часов в рабочие дни. На запросы, полученные в выходные, мы отвечаем в первый рабочий день.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Нужно ли регистрироваться для обращения в поддержку?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Нет, регистрация не требуется. Вы можете обратиться в поддержку через форму на этой странице без создания учетной записи.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <span>Предоставляете ли вы консультации по внедрению системы?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Да, мы предоставляем бесплатные консультации по внедрению нашей системы. Свяжитесь с нами через форму, и наш специалист поможет вам.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p>Телефон: +7 (495) 123-45-67</p>
+                    <p>Email: исур@company.ru</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Адрес</h3>
+                    <p>г. Москва ул. Павла Корчагина, д. 22</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Социальные сети</h3>
+                    <p>Telegram | VK | YouTube</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 ИСУР. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Мобильное меню
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const nav = document.getElementById('mainNav');
+            const isVisible = nav.style.display === 'flex';
+            nav.style.display = isVisible ? 'none' : 'flex';
+            
+            if (window.innerWidth <= 768 && !isVisible) {
+                nav.style.flexDirection = 'column';
+                nav.style.position = 'absolute';
+                nav.style.top = '100%';
+                nav.style.left = '0';
+                nav.style.right = '0';
+                nav.style.background = 'linear-gradient(to right, #1D5DEB, #3A7BFF)';
+                nav.style.padding = '20px';
+                nav.style.gap = '15px';
+                nav.style.zIndex = '1000';
+            }
+        });
+
+        // Адаптивное меню
+        window.addEventListener('resize', function() {
+            const nav = document.getElementById('mainNav');
+            if (window.innerWidth > 768) {
+                nav.style.display = 'flex';
+                nav.style.flexDirection = 'row';
+                nav.style.position = 'static';
+                nav.style.background = 'none';
+                nav.style.padding = '0';
+            } else {
+                nav.style.display = 'none';
+            }
+        });
+
+        // Обработка формы
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Валидация формы
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            if (!firstName || !lastName || !email || !subject || !message) {
+                showAlert('Пожалуйста, заполните все обязательные поля', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showAlert('Пожалуйста, введите корректный email адрес', 'error');
+                return;
+            }
+            
+            // Имитация отправки формы
+            showAlert('Ваше сообщение отправлено! Мы свяжемся с вами в ближайшее время.', 'success');
+            
+            // Очистка формы
+            document.getElementById('contactForm').reset();
+        });
+
+        // Функция проверки email
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Функция показа уведомлений
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        // FAQ аккордеон
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                item.classList.toggle('faq-active');
+                
+                const icon = question.querySelector('i');
+                if (item.classList.contains('faq-active')) {
+                    icon.className = 'fas fa-chevron-up';
+                } else {
+                    icon.className = 'fas fa-chevron-down';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

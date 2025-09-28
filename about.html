@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О нас - ИСУР</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+        :root {
+            --primary: #1D5DEB;
+            --primary-dark: #0F4ACB;
+            --primary-light: #3A7BFF;
+            --secondary: #FF6B35;
+            --accent: #00C896;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+             --gy: #b2cef5;
+            --gray: #64748B;
+            --gray-light: #E2E8F0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
+            --transition: all 0.3s ease;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --border-radius: 12px;
+        }
+ * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+        
+        body {
+            background-color:var(--gy);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка с стеклянным эффектом */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: rgb(255, 255, 255);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 0;
+        }
+        
+        .logo img {
+            height: 50px;
+            width: auto;
+            
+        }
+        
+        .logo-text {
+            font-size: 20px;
+            font-weight: 500;
+            color: rgb(13, 2, 56);
+        }
+        
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            padding: 8px 0;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: rgb(255, 255, 255);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover:after {
+            width: 100%;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* Хлебные крошки */
+        .breadcrumbs {
+            padding: 20px 0 10px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .breadcrumbs a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .breadcrumbs a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        
+        .breadcrumbs span {
+            color: var(--gray);
+        }
+        /* Заголовок страницы */
+        .page-header {
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .page-title {
+            font-size: 36px;
+            color: #1D5DEB;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .page-description {
+            font-size: 18px;
+            color: #555;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Основное содержимое */
+        .main-content {
+            margin-bottom: 60px;
+        }
+        
+        /* Секция о компании */
+        .about-section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 60px 0;
+            gap: 40px;
+        }
+        
+        .about-content {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .about-image {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        
+        .section-title {
+            font-size: 28px;
+            color: #1D5DEB;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: #1D5DEB;
+        }
+        
+        /* Ценности компании */
+        .values-section {
+            background: linear-gradient(to right, #f0f6ff, #e3f2fd);
+            padding: 60px 0;
+            margin: 60px 0;
+            border-radius: 15px;
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .value-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .value-icon {
+            font-size: 40px;
+            color: #1D5DEB;
+            margin-bottom: 20px;
+        }
+        
+        .value-title {
+            font-size: 20px;
+            color: #1D5DEB;
+            margin-bottom: 15px;
+        }
+        
+        /* Команда */
+        .team-section {
+            margin: 60px 0;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .team-member {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-5px);
+        }
+        
+        .member-image {
+            height: 250px;
+            background: linear-gradient(135deg, #1D5DEB, #3A7BFF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 80px;
+        }
+        
+        .member-info {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .member-name {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1D5DEB;
+            margin-bottom: 5px;
+        }
+        
+        .member-position {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        /* Достижения */
+        .achievements-section {
+            background: white;
+            padding: 60px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin: 60px 0;
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .achievement {
+            padding: 20px;
+        }
+        
+        .achievement-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1D5DEB;
+            margin-bottom: 10px;
+        }
+        
+        .achievement-text {
+            color: #555;
+        }
+        
+        /* CTA секция */
+        .cta-section {
+            background: linear-gradient(to right, #1D5DEB, #3A7BFF);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+            border-radius: 15px;
+            margin: 60px 0;
+        }
+        
+        .cta-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: #1D5DEB;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Футер */
+        footer {
+            background-color: #1a3a7a;
+            color: white;
+            padding: 40px 0 20px;
+            margin-top: 80px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-weight: 500;
+            font-size: 18px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-section h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background-color: #3A7BFF;
+        }
+        
+        .footer-section p {
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        
+        .footer-bottom {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .page-title {
+                font-size: 32px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .logo-container {
+                justify-content: center;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+            }
+            
+            .about-section {
+                flex-direction: column;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .footer-section {
+                text-align: center;
+            }
+            
+            .footer-section h3:after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo img {
+                height: 50px;
+            }
+            
+            .logo-text {
+                font-size: 18px;
+            }
+            
+            nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .page-title {
+                font-size: 28px;
+            }
+            
+            .page-description {
+                font-size: 16px;
+            }
+            
+            .achievements-section {
+                padding: 30px 20px;
+            }
+            
+            .achievement-number {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo-container">
+                <div class="logo">
+                    <img src="images/logo.svg" style="height: 50px; width: auto;" alt="ИСУР Логотип">
+                </div>
+                <div class="logo-text"></div>
+            </div>
+            
+            <nav id="mainNav">
+                <a href="index.html">Главная</a>
+                <a href="about.html" style="color: #ffd700;">О нас</a>
+                <a href="services.html">Цифровой помощник</a>
+                <a href="analytics.html">Аналитика</a>
+                <a href="contact.html">Контакты</a>
+            </nav>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="breadcrumbs">
+            <a href="index.html">Главная</a> > <span>О нас</span>
+        </div>
+        
+        <div class="page-header">
+            <h1 class="page-title">О компании ИСУР</h1>
+            <p class="page-description">Мы создаем интеллектуальные решения для устойчивого развития городской инфраструктуры и улучшения качества жизни</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Секция о компании -->
+            <section class="about-section fade-in">
+                <div class="about-content">
+                    <h2 class="section-title">Наша история</h2>
+                    <p> Мы разрабатываем модель интеллектуальной системы управления устойчивым развитием города Москвы в институциональном контексте с элементами мониторинга и прогнозирования на основе методов машинного обучения.Наша система будет помогать принимать оптимальные решения для устойчивого развития территорий на основе данныхх решений для анализа и прогнозирования устойчивого развития городских территорий.</p>
+                    <p>Наша миссия - сделать города более умными, удобными для жизни и устойчивыми с помощью данных и передовых технологий.</p>
+                    <p>Проект выполняется при поддержке гранта им. П.Л. Капицы Московского Политеха.</p>
+                </div>
+                <div class="about-image">
+                    <img src="images/images/othet.svg" alt="История ИСУР">
+                </div>
+            </section>
+            
+            <!-- Ценности компании -->
+            <section class="values-section fade-in">
+                <div class="container">
+                    <h2 class="section-title" style="text-align: center;">Наши ценности</h2>
+                    <div class="values-grid">
+                        <div class="value-card">
+                            <div class="value-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h3 class="value-title">Инновации</h3>
+                            <p>Мы постоянно исследуем и внедряем новые технологии для улучшения наших решений</p>
+                        </div>
+                        
+                        <div class="value-card">
+                            <div class="value-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 class="value-title">Понимание потребностей клиента</h3>
+                            <p>Наши клиенты и их потребности находятся в центре всего, что мы делаем</p>
+                        </div>
+                        
+                        <div class="value-card">
+                            <div class="value-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h3 class="value-title">Эффективность</h3>
+                            <p>Мы стремимся к максимальной эффективности и результативности наших решений</p>
+                        </div>
+                        
+                        <div class="value-card">
+                            <div class="value-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h3 class="value-title">Надежность</h3>
+                            <p>Мы гарантируем надежность и безопасность наших систем и данных</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Команда -->
+            <section class="team-section fade-in">
+                <h2 class="section-title">Наша команда</h2>
+                <p>В нашей команде работают высококвалифицированные специалисты.</p>
+                
+                <div class="team-grid">
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Шкаленко Анна Викторовна</h3>
+                            <p class="member-position">Руководитель</p>
+                            <p>к.э.н., доцент сектора научной деятельности центра проектной деятельности Московского политеха.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Команда дизайн-разработки</h3>
+                            <p class="member-position"> Frontend-разработчики, Backend-разработчики</p>
+                            <p>Команда дизайнеров разрабатывает платформу, начиная с основного интерфейса и заканчивая созданием 3D-ассетов для цифрового помощника.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Герасимов Илья Алексеевич</h3>
+                            <p class="member-position">Project-менеджер</p>
+                            <p>специалист, который управляет проектами, координирует команду и контролирует выполнение задач в рамках установленных ресурсов.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="team-member">
+                        <div class="member-image">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-info">
+                            <h3 class="member-name">Команда аналитиков</h3>
+                            <p class="member-position">ML-разработчики</p>
+                            <p>Аналитики формируют рейтинги, анализируют взаимосвязи, готовят данные для визуализации и ML-моделей.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Достижения -->
+            <section class="achievements-section fade-in">
+                <h2 class="section-title" style="text-align: center;">Наши достижения</h2>
+                
+                <div class="achievements-grid">
+                    <div class="achievement">
+                        <div class="achievement-number">2+</div>
+                        <div class="achievement-text">Лет на рынке</div>
+                    </div>
+                    
+                    <div class="achievement">
+                        <div class="achievement-number">50+</div>
+                        <div class="achievement-text">Реализованных проектов</div>
+                    </div>
+                    
+                    <div class="achievement">
+                        <div class="achievement-number">25+</div>
+                        <div class="achievement-text">Городов-партнеров</div>
+                    </div>
+                    
+                    <div class="achievement">
+                        <div class="achievement-number">98%</div>
+                        <div class="achievement-text">Довольных клиентов</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- CTA секция -->
+            <section class="cta-section fade-in">
+                <h2 class="cta-title">Готовы сделать ваш город умнее?</h2>
+                <p>Присоединяйтесь к числу наших клиентов и партнеров</p>
+                
+                <div class="cta-buttons">
+                    <a href="contact.html" class="btn btn-primary">Связаться с нами</a>
+                    <a href="analytics.html" class="btn btn-secondary">Аналитика</a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p>Телефон: +7 (495) 123-45-67</p>
+                    <p>Email: исур@company.ru</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Адрес</h3>
+                    <p>г. Москва ул. Павла Корчагина, д. 22</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Социальные сети</h3>
+                    <p>Telegram | VK | YouTube</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 ИСУР. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Мобильное меню
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const nav = document.getElementById('mainNav');
+            const isVisible = nav.style.display === 'flex';
+            nav.style.display = isVisible ? 'none' : 'flex';
+            
+            if (window.innerWidth <= 768 && !isVisible) {
+                nav.style.flexDirection = 'column';
+                nav.style.position = 'absolute';
+                nav.style.top = '100%';
+                nav.style.left = '0';
+                nav.style.right = '0';
+                nav.style.background = 'linear-gradient(to right, #1D5DEB, #3A7BFF)';
+                nav.style.padding = '20px';
+                nav.style.gap = '15px';
+                nav.style.zIndex = '1000';
+            }
+        });
+
+        // Адаптивное меню
+        window.addEventListener('resize', function() {
+            const nav = document.getElementById('mainNav');
+            if (window.innerWidth > 768) {
+                nav.style.display = 'flex';
+                nav.style.flexDirection = 'row';
+                nav.style.position = 'static';
+                nav.style.background = 'none';
+                nav.style.padding = '0';
+            } else {
+                nav.style.display = 'none';
+            }
+        });
+
+        // Анимация появления элементов при скролле
+        document.addEventListener('DOMContentLoaded', function() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            
+            function checkFade() {
+                fadeElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.style.opacity = 1;
+                    }
+                });
+            }
+            
+            // Проверяем при загрузке и при скролле
+            checkFade();
+            window.addEventListener('scroll', checkFade);
+        });
+    </script>
+</body>
+</html>
