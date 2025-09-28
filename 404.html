@@ -15,6 +15,7 @@
             --accent: #00C896;
             --dark: #1E293B;
             --light: #F8FAFC;
+            --gy: #b2cef5;
             --gray: #64748B;
             --gray-light: #E2E8F0;
             --success: #10B981;
@@ -22,6 +23,9 @@
             --danger: #EF4444;
             --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
             --transition: all 0.3s ease;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --border-radius: 12px;
         }
         
         * {
@@ -32,7 +36,7 @@
         }
         
         body {
-            background-color: var(--light);
+            background-color: var(--gy);
             color: var(--dark);
             line-height: 1.6;
             overflow-x: hidden;
@@ -49,11 +53,15 @@
         
         /* Шапка */
         header {
-            background: linear-gradient(to right, #1D5DEB, #3A7BFF);
-            color: white;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: rgb(255, 255, 255);
             padding: 15px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
             width: 100%;
+            border-bottom: 1px solid var(--glass-border);
         }
         
         .header-content {
@@ -75,17 +83,57 @@
         .logo img {
             height: 50px;
             width: auto;
-            filter: brightness(0) invert(1);
+            
         }
         
         .logo-text {
             font-size: 20px;
             font-weight: 500;
-            color: white;
+            color: rgb(13, 2, 56);
         }
         
-        /* Основное содержимое страницы ошибки */
-        .error-content {
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: rgb(0, 0, 0);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            padding: 8px 0;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        nav a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: rgb(255, 255, 255);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover:after {
+            width: 100%;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        
+        /* Основной контент страницы ошибки */
+        .error-main {
             flex: 1;
             display: flex;
             align-items: center;
@@ -95,72 +143,102 @@
         
         .error-container {
             text-align: center;
-            max-width: 600px;
+            max-width: 800px;
+            margin: 0 auto;
             padding: 40px;
             background: white;
             border-radius: 20px;
             box-shadow: var(--card-shadow);
-            position: relative;
-            overflow: hidden;
+            border: 1px solid var(--gray-light);
         }
         
-        .error-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: linear-gradient(to right, var(--primary), var(--accent));
-        }
-        
-        .error-icon {
+        .error-code {
             font-size: 120px;
+            font-weight: 700;
             color: var(--primary);
             margin-bottom: 20px;
-            animation: bounce 2s infinite;
-        }
-        
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {
-                transform: translateY(0);
-            }
-            40% {
-                transform: translateY(-20px);
-            }
-            60% {
-                transform: translateY(-10px);
-            }
+            line-height: 1;
+            text-shadow: 3px 3px 0 rgba(29, 93, 235, 0.1);
         }
         
         .error-title {
-            font-size: 48px;
-            font-weight: 700;
-            margin-bottom: 15px;
+            font-size: 32px;
+            font-weight: 600;
             color: var(--dark);
-            background: linear-gradient(to right, var(--primary), var(--accent));
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .error-subtitle {
-            font-size: 24px;
-            color: var(--gray);
             margin-bottom: 20px;
         }
         
         .error-description {
             font-size: 18px;
             color: var(--gray);
-            margin-bottom: 30px;
-            line-height: 1.6;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .error-robot {
+            margin: 40px 0;
+            position: relative;
+        }
+        
+        .robot-container {
+            display: inline-block;
+            position: relative;
+        }
+        
+        .robot {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(29, 93, 235, 0.2);
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .robot-mouth {
+            width: 40px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        .robot-antenna {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 30px;
+            background: var(--primary-light);
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .robot-antenna::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--danger);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
         }
         
         .error-actions {
             display: flex;
-            gap: 15px;
+            gap: 20px;
             justify-content: center;
             flex-wrap: wrap;
-            margin-top: 30px;
+            margin-top: 40px;
         }
         
         .btn {
@@ -170,13 +248,13 @@
             gap: 8px;
             background-color: var(--primary);
             color: white;
-            padding: 14px 28px;
-            border-radius: 8px;
+            padding: 16px 32px;
+            border-radius: 12px;
             text-decoration: none;
             font-weight: 500;
             font-size: 16px;
             transition: var(--transition);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 12px rgba(29, 93, 235, 0.2);
             border: none;
             cursor: pointer;
         }
@@ -184,7 +262,7 @@
         .btn:hover {
             background-color: var(--primary-dark);
             transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 6px 15px rgba(29, 93, 235, 0.3);
         }
         
         .btn-outline {
@@ -197,113 +275,72 @@
             background: rgba(29, 93, 235, 0.1);
         }
         
-        .btn-accent {
-            background-color: var(--accent);
-        }
-        
-        .btn-accent:hover {
-            background-color: #00b286;
-        }
-        
         .error-search {
-            margin-top: 30px;
-            position: relative;
+            margin-top: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
         }
         
-        .search-input {
-            width: 100%;
+        .search-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #errorSearchInput {
+            flex: 1;
             padding: 14px 20px;
-            border: 2px solid var(--gray-light);
-            border-radius: 30px;
+            border: 1px solid var(--gray-light);
+            border-radius: 12px;
             font-size: 16px;
             transition: var(--transition);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
         
-        .search-input:focus {
+        #errorSearchInput:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 4px 16px rgba(29, 93, 235, 0.2);
+            box-shadow: 0 0 0 3px rgba(29, 93, 235, 0.1);
         }
         
         .search-btn {
-            position: absolute;
-            right: 5px;
-            top: 5px;
+            padding: 14px 26px;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 30px;
-            padding: 10px 20px;
+            border-radius: 12px;
             cursor: pointer;
+            font-size: 16px;
             transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(29, 93, 235, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
         }
         
         .search-btn:hover {
             background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(29, 93, 235, 0.3);
         }
         
-        .error-links {
-            margin-top: 30px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+        /* Анимации */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
         }
         
-        .error-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 15px;
-            background: var(--gray-light);
-            border-radius: 8px;
-            text-decoration: none;
-            color: var(--dark);
-            transition: var(--transition);
+        @keyframes blink {
+            0%, 95%, 100% { transform: scaleY(1); }
+            97% { transform: scaleY(0.1); }
         }
         
-        .error-link:hover {
-            background: var(--primary-light);
-            color: white;
-            transform: translateY(-3px);
-        }
-        
-        .error-link i {
-            font-size: 20px;
-        }
-        
-        /* Анимация для робота */
-        .robot-animation {
-            margin: 30px 0;
-            position: relative;
-            height: 150px;
-        }
-        
-        .robot {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 80px;
-            color: var(--primary);
-            animation: robotMove 4s infinite;
-        }
-        
-        @keyframes robotMove {
-            0% {
-                transform: translateX(-50%) translateY(0) rotate(0deg);
-            }
-            25% {
-                transform: translateX(-50%) translateY(-10px) rotate(5deg);
-            }
-            50% {
-                transform: translateX(-50%) translateY(0) rotate(0deg);
-            }
-            75% {
-                transform: translateX(-50%) translateY(-10px) rotate(-5deg);
-            }
-            100% {
-                transform: translateX(-50%) translateY(0) rotate(0deg);
-            }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.7; transform: translateX(-50%) scale(1.1); }
         }
         
         /* Футер */
@@ -311,7 +348,7 @@
             background-color: var(--dark);
             color: white;
             padding: 40px 0 20px;
-            margin-top: auto;
+            margin-top: 60px;
         }
         
         .footer-content {
@@ -374,6 +411,7 @@
         }
         
         .footer-bottom {
+            margin-top: 30px;
             padding-top: 20px;
             border-top: 1px solid rgba(255,255,255,0.1);
             text-align: center;
@@ -383,12 +421,49 @@
         
         /* Адаптивность */
         @media (max-width: 768px) {
-            .error-title {
-                font-size: 36px;
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
             }
             
-            .error-subtitle {
-                font-size: 20px;
+            nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                gap: 0;
+                border-top: 1px solid var(--gray-light);
+            }
+            
+            nav.active {
+                display: flex;
+            }
+            
+            nav a {
+                padding: 12px 0;
+                border-bottom: 1px solid var(--gray-light);
+                color: var(--dark);
+            }
+            
+            nav a:last-child {
+                border-bottom: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .error-code {
+                font-size: 80px;
+            }
+            
+            .error-title {
+                font-size: 24px;
             }
             
             .error-description {
@@ -397,16 +472,18 @@
             
             .error-actions {
                 flex-direction: column;
-                align-items: center;
             }
             
             .btn {
                 width: 100%;
-                max-width: 300px;
             }
             
-            .error-links {
-                grid-template-columns: 1fr;
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .search-btn {
+                width: 100%;
             }
             
             .footer-content {
@@ -425,34 +502,32 @@
         }
         
         @media (max-width: 480px) {
+            .logo img {
+                height: 40px;
+            }
+            
+            .logo-text {
+                font-size: 16px;
+            }
+            
             .error-container {
                 padding: 30px 20px;
             }
             
-            .error-icon {
-                font-size: 80px;
-            }
-            
-            .error-title {
-                font-size: 28px;
-            }
-            
-            .error-subtitle {
-                font-size: 18px;
-            }
-            
-            .robot {
+            .error-code {
                 font-size: 60px;
             }
             
-            .robot-animation {
-                height: 120px;
+            .robot {
+                width: 150px;
+                height: 150px;
             }
+            
         }
     </style>
 </head>
 <body>
-    <header>
+   <header>
         <div class="container header-content">
             <div class="logo-container">
                 <div class="logo">
@@ -460,7 +535,6 @@
                 </div>
                 <div class="logo-text"></div>
             </div>
-             
             <nav id="mainNav">
                 <a href="index.html" class="active">Главная</a>
                 <a href="about.html">О нас</a>
@@ -473,65 +547,40 @@
             <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
         </div>
     </header>
-    <main class="error-content">
+
+    <main class="error-main">
         <div class="container">
             <div class="error-container">
-                <div class="error-icon">
-                    <i class="fas fa-exclamation-triangle"></i>
-                </div>
+                <div class="error-code">404</div>
+                <h1 class="error-title">Страница не найдена</h1>
+                <p class="error-description">
+                    К сожалению, запрашиваемая вами страница не существует. Возможно, она была перемещена или удалена. 
+                    Попробуйте вернуться на главную страницу или воспользуйтесь поиском.
+                </p>
                 
-                <h1 class="error-title">404</h1>
-                <h2 class="error-subtitle">Страница не найдена</h2>
-                
-                <div class="robot-animation">
-                    <div class="robot">
-                        <i class="fas fa-robot"></i>
+                <div class="error-robot">
+                    <div class="robot-container">
+                        <div class="robot">
+                            <img src="images/mimi.svg" class="img-fluid" alt="bootstrap image size" width="212" height="227">
+                            <div class="robot-antenna"></div>
+            
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
-                <p class="error-description">
-                    К сожалению, запрашиваемая вами страница не существует или была перемещена. 
-                    Возможно, вы ввели неправильный адрес или страница была удалена.
-                </p>
+                <div class="error-actions">
+                    <a href="index.html" class="btn"><i class="fas fa-home"></i> На главную</a>
+                    <a href="contact.html" class="btn btn-outline"><i class="fas fa-envelope"></i> Связаться с нами</a>
+                    <button onclick="history.back()" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Вернуться назад</button>
+                </div>
                 
                 <div class="error-search">
-                    <input type="text" class="search-input" placeholder="Поиск по сайту...">
-                    <button class="search-btn"><i class="fas fa-search"></i></button>
-                </div>
-                
-                <div class="error-actions">
-                    <a href="index.html" class="btn">
-                        <i class="fas fa-home"></i> На главную
-                    </a>
-                    <a href="analytics.html" class="btn btn-accent">
-                        <i class="fas fa-chart-bar"></i> Перейти к аналитике
-                    </a>
-                    <button onclick="history.back()" class="btn btn-outline">
-                        <i class="fas fa-arrow-left"></i> Вернуться назад
-                    </button>
-                </div>
-                
-                <div class="error-links">
-                    <a href="index.html" class="error-link">
-                        <i class="fas fa-home"></i>
-                        <span>Главная страница</span>
-                    </a>
-                    <a href="about.html" class="error-link">
-                        <i class="fas fa-info-circle"></i>
-                        <span>О нас</span>
-                    </a>
-                    <a href="services.html" class="error-link">
-                        <i class="fas fa-robot"></i>
-                        <span>Цифровой помощник</span>
-                    </a>
-                    <a href="analytics.html" class="error-link">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Аналитика</span>
-                    </a>
-                    <a href="contact.html" class="error-link">
-                        <i class="fas fa-envelope"></i>
-                        <span>Контакты</span>
-                    </a>
+                    <p style="margin-bottom: 15px; color: var(--gray);">Или найдите нужную информацию:</p>
+                    <div class="search-container">
+                        <input type="text" id="errorSearchInput" placeholder="Поиск по сайту...">
+                        <button class="search-btn" onclick="performSearch()"><i class="fas fa-search"></i> Найти</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -569,29 +618,53 @@
     </footer>
 
     <script>
-        // Обработка поиска
-        document.querySelector('.search-btn').addEventListener('click', function() {
-            const query = document.querySelector('.search-input').value.trim();
+        // Элементы DOM
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mainNav = document.getElementById('mainNav');
+        const errorSearchInput = document.getElementById('errorSearchInput');
+
+        // Мобильное меню
+        mobileMenuBtn.addEventListener('click', () => {
+            const isVisible = mainNav.classList.contains('active');
+            if (isVisible) {
+                mainNav.classList.remove('active');
+            } else {
+                mainNav.classList.add('active');
+            }
+        });
+
+        // Функция поиска
+        function performSearch() {
+            const query = errorSearchInput.value.trim();
             if (query) {
-                // В реальном приложении здесь будет перенаправление на страницу поиска
-                alert('Поиск: ' + query);
+                // В реальном проекте здесь будет перенаправление на страницу поиска
+                alert(`Поиск: ${query}\n\nВ реальном проекте здесь будет перенаправление на страницу поиска с результатами.`);
+            } else {
+                alert('Пожалуйста, введите поисковый запрос');
             }
-        });
-        
-        document.querySelector('.search-input').addEventListener('keypress', function(e) {
+        }
+
+        // Поиск при нажатии Enter
+        errorSearchInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
-                document.querySelector('.search-btn').click();
+                performSearch();
             }
         });
-        
-        // Анимация для иконки ошибки
-        const errorIcon = document.querySelector('.error-icon');
-        setInterval(() => {
-            errorIcon.style.transform = 'scale(1.1)';
+
+        // Адаптивное меню при изменении размера окна
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                mainNav.classList.remove('active');
+            }
+        });
+
+        // Анимация для робота при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            const robot = document.querySelector('.robot');
             setTimeout(() => {
-                errorIcon.style.transform = 'scale(1)';
-            }, 300);
-        }, 5000);
+                robot.style.animation = 'float 4s ease-in-out infinite';
+            }, 500);
+        });
     </script>
 </body>
 </html>
